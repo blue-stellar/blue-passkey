@@ -1,0 +1,58 @@
+{
+  "name": "@blue-stellar/passkey",
+  "version": "0.1.0",
+  "description": "WebAuthn secp256r1 signer and Soroban smart-account connector for Blue Stellar SDK",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    }
+  },
+  "files": [
+    "dist",
+    "contracts/smart-account/target/wasm32v1-none/release/blue_smart_account.wasm",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "build:contract": "stellar contract build",
+    "test": "vitest run",
+    "test:contract": "cargo test",
+    "typecheck": "tsc --noEmit",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "stellar",
+    "soroban",
+    "passkey",
+    "webauthn",
+    "secp256r1",
+    "smart-account",
+    "blue-stellar"
+  ],
+  "author": "Blue Stellar Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/blue-stellar/blue-passkey.git"
+  },
+  "bugs": {
+    "url": "https://github.com/blue-stellar/blue-passkey/issues"
+  },
+  "homepage": "https://github.com/blue-stellar/blue-passkey#readme",
+  "dependencies": {
+    "@blue-stellar/core": "file:../blue-core",
+    "@stellar/stellar-sdk": "^17.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.1",
+    "tsup": "^8.3.5",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.8"
+  }
+}
