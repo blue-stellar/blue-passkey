@@ -10,8 +10,16 @@ jobs:
   build-and-test:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
+      - name: Checkout blue-core
         uses: actions/checkout@v4
+        with:
+          repository: blue-stellar/blue-core
+          path: blue-core
+
+      - name: Checkout blue-passkey
+        uses: actions/checkout@v4
+        with:
+          path: blue-passkey
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -27,16 +35,22 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: 'pnpm'
+
+      - name: Build blue-core
+        run: |
+          cd blue-core
+          pnpm install --frozen-lockfile=false
+          pnpm build
 
       - name: Build contract tests
-        run: cargo test
+        run: |
+          cd blue-passkey
+          cargo test
 
-      - name: Typecheck
-        run: pnpm typecheck
-
-      - name: Run JS tests
-        run: pnpm test
-
-      - name: Build package
-        run: pnpm build
+      - name: Test and build blue-passkey
+        run: |
+          cd blue-passkey
+          pnpm install --frozen-lockfile=false
+          pnpm typecheck
+          pnpm test
+          pnpm build
