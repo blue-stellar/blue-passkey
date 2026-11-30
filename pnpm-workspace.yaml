@@ -5,6 +5,9 @@ allowBuilds:
   secp256k1: true
   utf-8-validate: true
 
+minimumReleaseAgeExclude:
+  - '@blue-stellar/core@0.1.0'
+
 onlyBuiltDependencies:
   - "@reown/appkit"
   - bufferutil

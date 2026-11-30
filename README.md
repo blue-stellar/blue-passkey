@@ -1,5 +1,8 @@
 # @blue-stellar/passkey
 
+[![npm version](https://img.shields.io/npm/v/@blue-stellar/passkey.svg?style=flat-square&color=0052FF)](https://www.npmjs.com/package/@blue-stellar/passkey)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](https://opensource.org/licenses/MIT)
+
 > **Live Demo**: [https://blue.izuaba.xyz/](https://blue.izuaba.xyz/)
 
 WebAuthn `secp256r1` signer and Soroban custom smart-account contract for the Blue Stellar SDK.
