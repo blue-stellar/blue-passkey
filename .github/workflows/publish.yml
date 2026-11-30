@@ -1,0 +1,75 @@
+name: Publish to npm
+
+on:
+  release:
+    types: [published]
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'npm tag (e.g. latest, beta)'
+        required: true
+        default: 'latest'
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout blue-core
+        uses: actions/checkout@v4
+        with:
+          repository: blue-stellar/blue-core
+          path: blue-core
+
+      - name: Checkout blue-passkey
+        uses: actions/checkout@v4
+        with:
+          path: blue-passkey
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32v1-none
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 11.18.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: 'https://registry.npmjs.org'
+
+      - name: Build blue-core
+        run: |
+          cd blue-core
+          pnpm install --frozen-lockfile=false
+          pnpm build
+
+      - name: Build contract and package blue-passkey
+        run: |
+          cd blue-passkey
+          bash scripts/build-contract.sh
+          pnpm install --frozen-lockfile=false
+          pnpm typecheck
+          pnpm test
+          pnpm build
+
+      - name: Prepare package.json for publishing
+        run: |
+          cd blue-passkey
+          sed -i 's|"file:../blue-core"|"^0.1.0"|g' package.json
+
+      - name: Publish to npm
+        run: |
+          cd blue-passkey
+          pnpm publish --access public --no-git-checks --tag ${{ github.event.inputs.tag || 'latest' }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

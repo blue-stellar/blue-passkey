@@ -25,3 +25,38 @@ const client = new BlueClient({
 
 await client.connect('passkey');
 ```
+
+## Smart Contract
+
+The repository includes the Soroban smart account contract written in Rust under `contracts/smart-account/`.
+
+### 1. Build Contract
+Compiles the contract to optimized WebAssembly targeting `wasm32v1-none`:
+```bash
+pnpm run build:contract
+```
+The compiled output is saved to `target/wasm32v1-none/release/blue_smart_account.wasm`.
+
+### 2. Test Contract
+Runs the native Soroban SDK contract unit tests:
+```bash
+pnpm run test:contract
+```
+
+### 3. Deploy Contract to Stellar
+To deploy the smart account contract to Testnet or Mainnet using the Stellar CLI:
+
+```bash
+# Deploy to Testnet (using identity or secret key):
+STELLAR_ACCOUNT=alice pnpm run deploy:contract
+
+# Or specify network and identity directly:
+bash scripts/deploy-contract.sh testnet <your-identity-or-secret-key>
+bash scripts/deploy-contract.sh mainnet <your-identity-or-secret-key>
+```
+
+Once deployed, the script outputs your deployed Contract ID (`C...`). Pass this to your dApp configuration:
+```bash
+NEXT_PUBLIC_PASSKEY_CONTRACT_ID=CA...
+```
+

@@ -15,12 +15,14 @@
   },
   "files": [
     "dist",
+    "target/wasm32v1-none/release/blue_smart_account.wasm",
     "contracts/smart-account/target/wasm32v1-none/release/blue_smart_account.wasm",
     "README.md"
   ],
   "scripts": {
     "build": "tsup",
-    "build:contract": "stellar contract build",
+    "build:contract": "bash scripts/build-contract.sh",
+    "deploy:contract": "bash scripts/deploy-contract.sh",
     "test": "vitest run",
     "test:contract": "cargo test",
     "typecheck": "tsc --noEmit",
@@ -38,6 +40,9 @@
   ],
   "author": "Blue Stellar Team",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/blue-stellar/blue-passkey.git"
