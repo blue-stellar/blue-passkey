@@ -11,13 +11,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout blue-core
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: blue-stellar/blue-core
           path: blue-core
 
       - name: Checkout blue-passkey
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           path: blue-passkey
 
