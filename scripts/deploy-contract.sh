@@ -10,7 +10,7 @@ NETWORK="${1:-${STELLAR_NETWORK:-testnet}}"
 SOURCE="${2:-${STELLAR_ACCOUNT:-default}}"
 
 echo "============================================="
-echo "Deploying Blue Smart Account Contract"
+echo "Uploading Blue Smart Account WASM"
 echo "Network: $NETWORK"
 echo "Source:  $SOURCE"
 echo "============================================="
@@ -28,17 +28,18 @@ if ! command -v stellar &> /dev/null; then
   exit 1
 fi
 
-echo "Deploying WASM ($WASM_PATH)..."
-CONTRACT_ID=$(stellar contract deploy \
+# Each user gets their own smart account, deployed with their passkey as the
+# constructor argument. Here we only upload the code once and print its hash.
+echo "Uploading WASM ($WASM_PATH)..."
+WASM_HASH=$(stellar contract upload \
   --wasm "$WASM_PATH" \
   --source-account "$SOURCE" \
-  --network "$NETWORK" \
-  --alias blue-smart-account)
+  --network "$NETWORK")
 
 echo ""
-echo " Contract successfully deployed!"
-echo " Contract ID: $CONTRACT_ID"
+echo " WASM uploaded."
+echo " WASM hash: $WASM_HASH"
 echo ""
-echo "Save this Contract ID in your environment variables:"
-echo "NEXT_PUBLIC_PASSKEY_CONTRACT_ID=$CONTRACT_ID"
+echo "Configure PasskeyConnector with this hash and your deployer account:"
+echo "NEXT_PUBLIC_PASSKEY_WASM_HASH=$WASM_HASH"
 echo "============================================="
