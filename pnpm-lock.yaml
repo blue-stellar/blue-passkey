@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@blue-stellar/core':
-        specifier: ^0.1.0
-        version: 0.1.0(@types/react@19.3.3)(bufferutil@4.2.0)(debug@4.4.3)(near-api-js@5.1.1)(tslib@2.9.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
+        specifier: ^0.2.0
+        version: 0.2.0(@types/react@19.3.3)(bufferutil@4.2.0)(debug@4.4.3)(near-api-js@5.1.1)(tslib@2.9.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
       '@stellar/stellar-sdk':
         specifier: ^17.4.0
         version: 17.4.0(debug@4.4.3)
@@ -43,8 +43,8 @@ packages:
   '@base-org/account@2.4.0':
     resolution: {integrity: sha512-A4Umpi8B9/pqR78D1Yoze4xHyQaujioVRqqO3d6xuDFw9VRtjg6tK3bPlwE0aW+nVH/ntllCpPa2PbI8Rnjcug==}
 
-  '@blue-stellar/core@0.1.0':
-    resolution: {integrity: sha512-XLQnMir0D+874kJX0KyFE+XAqCkdTWQAyAZ1Hx1wGq4n1sAiGht8gklDZIKa9ivc2lVQTiJTXqg7sRI389L6mg==}
+  '@blue-stellar/core@0.2.0':
+    resolution: {integrity: sha512-k2i37CryGMKYwH8lRTCwqPV3wAzav5O4a0BkllsCa+O7smsXp1XF2ASUiRuDq8Gz/3OsIWEYfnTsxR/FGJ0ltw==}
 
   '@bufbuild/protobuf@2.17.0':
     resolution: {integrity: sha512-hcPkSz6D7MiTU/5VBBhK+kxaYDoOdQ6yJRFJ3kS8Nydp+VZXfg1vrpABKPNod8bXMufsVCmiUJVIKFzCzta4uw==}
@@ -2790,7 +2790,7 @@ snapshots:
       - zod
     optional: true
 
-  '@blue-stellar/core@0.1.0(@types/react@19.3.3)(bufferutil@4.2.0)(debug@4.4.3)(near-api-js@5.1.1)(tslib@2.9.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)':
+  '@blue-stellar/core@0.2.0(@types/react@19.3.3)(bufferutil@4.2.0)(debug@4.4.3)(near-api-js@5.1.1)(tslib@2.9.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)':
     dependencies:
       '@creit.tech/stellar-wallets-kit': 2.8.0(@types/react@19.3.3)(bufferutil@4.2.0)(debug@4.4.3)(near-api-js@5.1.1)(tslib@2.9.1)(typescript@5.9.3)(utf-8-validate@6.1.0)(zod@3.25.76)
       '@stellar/stellar-sdk': 17.4.0(debug@4.4.3)
