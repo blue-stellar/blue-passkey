@@ -4,6 +4,7 @@ import {
   parseCosePublicKey,
   bytesToHex,
   hexToBytes,
+  normalizeLowS,
 } from '../src/webauthn.js';
 
 describe('WebAuthn Normalizers & Parsers', () => {
@@ -69,5 +70,27 @@ describe('WebAuthn Normalizers & Parsers', () => {
     const hex = bytesToHex(bytes);
     expect(hex).toBe('04deadbeef');
     expect(hexToBytes(hex)).toEqual(bytes);
+  });
+});
+
+describe('normalizeLowS', () => {
+  const N = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n;
+  const toBytes = (n: bigint) => hexToBytes(n.toString(16).padStart(64, '0'));
+
+  it('leaves low-S signatures unchanged', () => {
+    const raw = new Uint8Array(64);
+    raw.set(new Uint8Array(32).fill(0x11), 0);
+    raw.set(toBytes(5n), 32);
+    expect(normalizeLowS(raw)).toEqual(raw);
+  });
+
+  it('converts high-S signatures to N - s', () => {
+    const r = new Uint8Array(32).fill(0x11);
+    const raw = new Uint8Array(64);
+    raw.set(r, 0);
+    raw.set(toBytes(N - 5n), 32);
+    const out = normalizeLowS(raw);
+    expect(out.slice(0, 32)).toEqual(r);
+    expect(out.slice(32)).toEqual(toBytes(5n));
   });
 });
