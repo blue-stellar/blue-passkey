@@ -6,7 +6,7 @@ allowBuilds:
   utf-8-validate: true
 
 minimumReleaseAgeExclude:
-  - '@blue-stellar/core@0.1.0'
+  - '@blue-stellar/core@0.1.0 || 0.2.0'
 
 onlyBuiltDependencies:
   - "@reown/appkit"

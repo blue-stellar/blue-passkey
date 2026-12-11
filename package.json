@@ -1,6 +1,6 @@
 {
   "name": "@blue-stellar/passkey",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "WebAuthn secp256r1 signer and Soroban smart-account connector for Blue Stellar SDK",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -52,7 +52,7 @@
   },
   "homepage": "https://github.com/blue-stellar/blue-passkey#readme",
   "dependencies": {
-    "@blue-stellar/core": "^0.1.0",
+    "@blue-stellar/core": "^0.2.0",
     "@stellar/stellar-sdk": "^17.4.0"
   },
   "devDependencies": {

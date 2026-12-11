@@ -1,5 +1,41 @@
 import type { PasskeyCredential, WebAuthnAssertionData } from './types.js';
 
+/** Order of the secp256r1 (P-256) group. */
+const P256_N = 0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551n;
+const P256_HALF_N = P256_N >> 1n;
+
+function bytesToBigInt(bytes: Uint8Array): bigint {
+  let n = 0n;
+  for (const b of bytes) n = (n << 8n) | BigInt(b);
+  return n;
+}
+
+function bigIntTo32Bytes(n: bigint): Uint8Array {
+  const out = new Uint8Array(32);
+  for (let i = 31; i >= 0; i--) {
+    out[i] = Number(n & 0xffn);
+    n >>= 8n;
+  }
+  return out;
+}
+
+/**
+ * Returns the low-S form of a 64-byte raw (r, s) signature.
+ * Soroban's secp256r1_verify rejects high-S signatures, and authenticators
+ * produce either form, so roughly half of unnormalized signatures would fail.
+ */
+export function normalizeLowS(raw: Uint8Array): Uint8Array {
+  if (raw.length !== 64) {
+    throw new Error('Expected a 64-byte raw (r, s) signature.');
+  }
+  const s = bytesToBigInt(raw.slice(32));
+  if (s <= P256_HALF_N) return raw;
+  const out = new Uint8Array(64);
+  out.set(raw.slice(0, 32), 0);
+  out.set(bigIntTo32Bytes(P256_N - s), 32);
+  return out;
+}
+
 /**
  * Converts an ASN.1 DER-encoded ECDSA secp256r1 signature to a 64-byte raw (r, s) array.
  */
@@ -205,7 +241,7 @@ export async function getWebAuthnAssertion(
   const authenticatorData = new Uint8Array(response.authenticatorData);
   const clientDataJSON = new Uint8Array(response.clientDataJSON);
   const rawSig = new Uint8Array(response.signature);
-  const normalizedSig = derToRawSignature(rawSig);
+  const normalizedSig = normalizeLowS(derToRawSignature(rawSig));
 
   return {
     authenticatorData,

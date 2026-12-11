@@ -1,52 +1,66 @@
 import { describe, it, expect } from 'vitest';
-import { xdr, Keypair, TransactionBuilder, Networks } from '@stellar/stellar-sdk';
+import { xdr, Keypair, Networks } from '@stellar/stellar-sdk';
 import {
   encodeWebAuthnSignatureScVal,
-  buildInitSmartAccountTx,
-  derivePasskeyContractAddress,
+  buildDeploySmartAccountOperation,
+  deriveSmartAccountAddress,
+  passkeySalt,
 } from '../src/account.js';
 
 describe('Passkey Smart Account Utilities', () => {
   it('encodes WebAuthn signature struct into ScVal map', () => {
-    const authData = new Uint8Array([1, 2, 3, 4]);
-    const clientDataJSON = new Uint8Array([5, 6, 7, 8]);
-    const signature = new Uint8Array(64).fill(9);
-
     const scVal = encodeWebAuthnSignatureScVal({
-      authenticatorData: authData,
-      clientDataJSON,
-      signature,
+      authenticatorData: new Uint8Array([1, 2, 3, 4]),
+      clientDataJSON: new Uint8Array([5, 6, 7, 8]),
+      signature: new Uint8Array(64).fill(9),
     });
 
-    expect(scVal).toBeInstanceOf(xdr.ScVal);
-    expect((scVal as any).type).toBe('scvMap');
-    const map = (scVal as any).value || (scVal as any).map;
-    expect(map.length).toBe(3);
+    expect(scVal.type).toBe('scvMap');
+    const keys = (scVal as xdr.ScValMap).map!.map((e) => (e.key as xdr.ScValSymbol).sym.toString());
+    expect(keys).toEqual(['authenticator_data', 'client_data_json', 'signature']);
   });
 
-  it('builds valid initialization transaction for smart account', () => {
-    const kp = Keypair.random();
-    const mockContractId = 'CAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAD2KM';
-    const dummyPk = new Uint8Array(65).fill(4);
-
-    const txXdr = buildInitSmartAccountTx({
-      contractId: mockContractId,
-      publicKeyBytes: dummyPk,
-      sourceAccount: kp.publicKey(),
-      sourceSequence: '100',
+  it('derives the same contract address as `stellar contract id wasm`', () => {
+    // Reference: stellar contract id wasm --salt 01..01 --source-account <G> --network-passphrase testnet
+    const address = deriveSmartAccountAddress({
+      deployerAddress: 'GAAZI4TCR3TY5OJHCTJC2A4QSY6CJWJH5IAJTGKIN2ER7LBNVKOCCWN7',
+      salt: new Uint8Array(32).fill(1),
       networkPassphrase: Networks.TESTNET,
     });
-
-    expect(txXdr).toBeDefined();
-    const tx = TransactionBuilder.fromXDR(txXdr, Networks.TESTNET);
-    expect(tx.operations.length).toBe(1);
-    expect(tx.operations[0]?.type).toBe('invokeHostFunction');
+    expect(address).toBe('CDKDZKEHVUI6LBZV2JYCUEZONABYJM2VNQD54UT57577NOLXPSKL6QYN');
   });
 
-  it('derives valid deterministic contract address', () => {
-    const deployer = Keypair.random().publicKey();
-    const address = derivePasskeyContractAddress(deployer, '01020304');
-    expect(address.startsWith('C')).toBe(true);
-    expect(address.length).toBe(56);
+  it('derives different addresses per network', () => {
+    const params = { deployerAddress: Keypair.random().publicKey(), salt: passkeySalt(new Uint8Array([1])) };
+    expect(deriveSmartAccountAddress({ ...params, networkPassphrase: Networks.TESTNET })).not.toBe(
+      deriveSmartAccountAddress({ ...params, networkPassphrase: Networks.PUBLIC })
+    );
+  });
+
+  it('builds a createCustomContract op passing the key to the constructor', () => {
+    const pk = new Uint8Array(65).fill(4);
+    const op = buildDeploySmartAccountOperation({
+      deployerAddress: Keypair.random().publicKey(),
+      wasmHash: 'ab'.repeat(32),
+      salt: new Uint8Array(32),
+      publicKeyBytes: pk,
+    });
+    const body = op.body as xdr.OperationBodyInvokeHostFunction;
+    const fn = body.invokeHostFunctionOp.hostFunction;
+    expect(fn.type).toBe('hostFunctionTypeCreateContractV2');
+    const args = (fn as xdr.HostFunctionCreateContractV2).createContractV2.constructorArgs;
+    expect(args).toHaveLength(1);
+    expect(new Uint8Array((args[0] as xdr.ScValBytes).bytes.value)).toEqual(pk);
+  });
+
+  it('rejects malformed public keys and wasm hashes', () => {
+    const base = {
+      deployerAddress: Keypair.random().publicKey(),
+      wasmHash: 'ab'.repeat(32),
+      salt: new Uint8Array(32),
+      publicKeyBytes: new Uint8Array(65).fill(4),
+    };
+    expect(() => buildDeploySmartAccountOperation({ ...base, publicKeyBytes: new Uint8Array(64) })).toThrow();
+    expect(() => buildDeploySmartAccountOperation({ ...base, wasmHash: 'abcd' })).toThrow();
   });
 });

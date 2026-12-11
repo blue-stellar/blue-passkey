@@ -12,7 +12,7 @@ WebAuthn `secp256r1` signer and Soroban custom smart-account contract for the Bl
 - **Soroban Smart Account Contract**: Native `__check_auth` implementing WebAuthn secp256r1 verification using Soroban `env.crypto().secp256r1_verify`.
 - **Client-side Passkey Connector**: `PasskeyConnector` implementing `BlueConnector` for TouchID, FaceID, and hardware authenticators.
 - **COSE Public Key Parser**: Extracts uncompressed 65-byte public keys directly from authenticator attestation data.
-- **DER Normalizer**: Translates browser ASN.1 DER ECDSA signatures into 64-byte raw `(r, s)` format.
+- **DER Normalizer**: Translates browser ASN.1 DER ECDSA signatures into 64-byte low-S raw `(r, s)` format, as Soroban requires.
 
 ## Usage
 
@@ -20,14 +20,40 @@ WebAuthn `secp256r1` signer and Soroban custom smart-account contract for the Bl
 import { BlueClient } from '@blue-stellar/core';
 import { PasskeyConnector } from '@blue-stellar/passkey';
 
-const passkey = new PasskeyConnector();
+const passkey = new PasskeyConnector({
+  rpcUrl: 'https://soroban-testnet.stellar.org',
+  wasmHash: process.env.NEXT_PUBLIC_PASSKEY_WASM_HASH, // from scripts/deploy-contract.sh
+  deployerAddress: 'G...', // the account your backend deploys from
+  // Send the deployment to your backend, which wraps `operationXdr` in a
+  // transaction from `deployerAddress`, simulates, signs and submits it.
+  deploy: async (request) => {
+    const res = await fetch('/api/deploy-account', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(request),
+    });
+    if (!res.ok) throw new Error(await res.text());
+  },
+});
 const client = new BlueClient({
   rpcUrl: 'https://soroban-testnet.stellar.org',
   connectors: [passkey],
 });
 
-await client.connect('passkey');
+await client.connect('passkey'); // registers a passkey and deploys the account
 ```
+
+Each passkey gets its own smart account. Its address is derived from the deployer and
+`sha256(credential rawId)`, and the passkey public key is set in the contract constructor,
+so nobody can claim the account between deployment and setup.
+
+### Signing
+
+A smart account authorizes Soroban calls; it cannot sign a transaction envelope.
+`signTransaction` signs every authorization entry in a simulated transaction that belongs
+to the account, with the WebAuthn challenge set to the entry's Soroban authorization
+payload. The transaction source (for example your relayer) still signs the envelope, and
+the transaction must be re-simulated afterwards so fees include `__check_auth`.
 
 ## Smart Contract
 
@@ -46,8 +72,8 @@ Runs the native Soroban SDK contract unit tests:
 pnpm run test:contract
 ```
 
-### 3. Deploy Contract to Stellar
-To deploy the smart account contract to Testnet or Mainnet using the Stellar CLI:
+### 3. Upload Contract to Stellar
+Upload the smart account WASM once per network. User accounts are deployed from it later:
 
 ```bash
 # Deploy to Testnet (using identity or secret key):
@@ -58,9 +84,9 @@ bash scripts/deploy-contract.sh testnet <your-identity-or-secret-key>
 bash scripts/deploy-contract.sh mainnet <your-identity-or-secret-key>
 ```
 
-Once deployed, the script outputs your deployed Contract ID (`C...`). Pass this to your dApp configuration:
+The script prints the WASM hash. Pass it to `PasskeyConnector` as `wasmHash`:
 ```bash
-NEXT_PUBLIC_PASSKEY_CONTRACT_ID=CA...
+NEXT_PUBLIC_PASSKEY_WASM_HASH=...
 ```
 
 ## Contributing and support
