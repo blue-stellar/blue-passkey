@@ -41,7 +41,8 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: wasm32-unknown-unknown
+          targets: wasm32v1-none
+          components: rustfmt, clippy
 
       - name: Install pnpm
         uses: pnpm/action-setup@v4
@@ -59,10 +60,13 @@ jobs:
           pnpm install --frozen-lockfile=false
           pnpm build
 
-      - name: Build contract tests
+      - name: Format, lint, test, and build Soroban contract
         run: |
           cd blue-passkey
+          cargo fmt --check
+          cargo clippy --all-targets -- -D warnings
           cargo test
+          bash scripts/build-contract.sh
 
       - name: Test and build blue-passkey
         run: |
