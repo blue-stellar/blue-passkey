@@ -19,16 +19,15 @@ fn setup() -> Fixture {
     let point = signing_key.verifying_key().to_encoded_point(false);
     let pk = BytesN::<65>::from_array(&env, point.as_bytes().try_into().unwrap());
     let contract_id = env.register(SmartAccount, (pk,));
-    Fixture { env, contract_id, signing_key }
+    Fixture {
+        env,
+        contract_id,
+        signing_key,
+    }
 }
 
 /// Produces a WebAuthn-style assertion over `challenge` the way a browser would.
-fn assert_webauthn(
-    f: &Fixture,
-    challenge: &[u8; 32],
-    ty: &str,
-    flags: u8,
-) -> WebAuthnSignature {
+fn assert_webauthn(f: &Fixture, challenge: &[u8; 32], ty: &str, flags: u8) -> WebAuthnSignature {
     let env = &f.env;
     let mut auth_data = [0u8; 37];
     auth_data[32] = flags;
@@ -38,7 +37,9 @@ fn assert_webauthn(
         URL_SAFE_NO_PAD.encode(challenge)
     );
 
-    let cd_hash = env.crypto().sha256(&Bytes::from_slice(env, client_data.as_bytes()));
+    let cd_hash = env
+        .crypto()
+        .sha256(&Bytes::from_slice(env, client_data.as_bytes()));
     let mut msg = std::vec::Vec::from(auth_data);
     msg.extend_from_slice(&cd_hash.to_array());
 
@@ -87,7 +88,10 @@ fn rejects_signature_replayed_for_other_payload() {
     let signed_payload = BytesN::<32>::random(&f.env);
     let other_payload = BytesN::<32>::random(&f.env);
     let sig = assert_webauthn(&f, &signed_payload.to_array(), "webauthn.get", UP_UV);
-    assert_eq!(check_auth(&f, &other_payload, sig), Err(AccError::ChallengeMismatch));
+    assert_eq!(
+        check_auth(&f, &other_payload, sig),
+        Err(AccError::ChallengeMismatch)
+    );
 }
 
 #[test]
@@ -95,7 +99,10 @@ fn rejects_registration_client_data() {
     let f = setup();
     let payload = BytesN::<32>::random(&f.env);
     let sig = assert_webauthn(&f, &payload.to_array(), "webauthn.create", UP_UV);
-    assert_eq!(check_auth(&f, &payload, sig), Err(AccError::InvalidClientData));
+    assert_eq!(
+        check_auth(&f, &payload, sig),
+        Err(AccError::InvalidClientData)
+    );
 }
 
 #[test]
@@ -103,7 +110,10 @@ fn rejects_without_user_verification() {
     let f = setup();
     let payload = BytesN::<32>::random(&f.env);
     let sig = assert_webauthn(&f, &payload.to_array(), "webauthn.get", FLAG_USER_PRESENT);
-    assert_eq!(check_auth(&f, &payload, sig), Err(AccError::UserNotVerified));
+    assert_eq!(
+        check_auth(&f, &payload, sig),
+        Err(AccError::UserNotVerified)
+    );
 }
 
 #[test]
@@ -129,5 +139,8 @@ fn base64url_matches_reference() {
     let input = [0xfbu8; 32];
     let mut out = [0u8; 43];
     base64url_encode_32(&input, &mut out);
-    assert_eq!(core::str::from_utf8(&out).unwrap(), URL_SAFE_NO_PAD.encode(input));
+    assert_eq!(
+        core::str::from_utf8(&out).unwrap(),
+        URL_SAFE_NO_PAD.encode(input)
+    );
 }

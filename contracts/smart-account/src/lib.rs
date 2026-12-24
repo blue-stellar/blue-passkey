@@ -2,8 +2,8 @@
 use soroban_sdk::{
     auth::{Context, CustomAccountInterface},
     contract, contracterror, contractimpl, contracttype,
-    crypto::Hash, symbol_short,
-    Bytes, BytesN, Env, Symbol, Vec,
+    crypto::Hash,
+    symbol_short, Bytes, BytesN, Env, Symbol, Vec,
 };
 
 const OWNER_KEY: Symbol = symbol_short!("owner");
@@ -152,8 +152,7 @@ fn contains(haystack: &[u8], needle: &[u8]) -> bool {
 
 /// Unpadded base64url encoding of 32 bytes (always 43 characters).
 fn base64url_encode_32(input: &[u8; 32], out: &mut [u8]) {
-    const ALPHABET: &[u8; 64] =
-        b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
+    const ALPHABET: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_";
     let mut o = 0;
     let mut i = 0;
     // 30 bytes -> 10 full groups -> 40 characters.
